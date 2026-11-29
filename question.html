@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تێست و پرسیارێن گشتی</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: #0f1115;
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 21px;
+            color: #38bdf8;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 11px;
+            border: 1px solid #2a2f3a;
+            background: #181b21;
+            color: #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: #0284c7;
+            border-color: #38bdf8;
+            color: #fff;
+        }
+
+        .box {
+            background: #181b21;
+            border: 1px solid #2a2f3a;
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            background: #0f1115;
+            border: 1px solid #334155;
+            color: #fff;
+            padding: 11px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #38bdf8;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #0284c7;
+            color: #fff;
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #fff;
+        }
+
+        .q-list {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .q-item {
+            background: #0f1115;
+            border: 1px solid #28303d;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .q-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .q-sub {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .progress {
+            font-size: 13px;
+            color: #38bdf8;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opt-btn {
+            text-align: right;
+            background: #0f1115;
+            border: 1px solid #334155;
+            color: #f1f5f9;
+            padding: 13px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .opt-btn.correct {
+            background: rgba(22, 163, 74, 0.25);
+            border-color: #22c55e;
+            color: #bbf7d0;
+        }
+
+        .opt-btn.wrong {
+            background: rgba(220, 38, 38, 0.25);
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            min-height: 22px;
+        }
+
+        .actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            gap: 10px;
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 16px 0;
+        }
+
+        .score-big {
+            font-size: 32px;
+            font-weight: 900;
+            color: #38bdf8;
+            margin: 10px 0;
+        }
+
+        .status-msg {
+            font-size: 13px;
+            color: #38bdf8;
+            text-align: center;
+            margin-top: 8px;
+            min-height: 18px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>تێست و پرسیارێن گشتی</h1>
+            <p>بەرسڤا پرسیاران بدە و خالێن خۆ ببینە</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tabQuiz" onclick="switchTab('quiz')">🎯 ئەنجامدانا تێستی</button>
+            <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">🔒 بەشێ ئەدمینی</button>
+        </div>
+
+        <!-- Quiz Player -->
+        <div id="quizSection" class="box">
+            <div id="quizLoading" class="result-box">
+                <p style="color:#94a3b8;">⏳ چاڤەڕێ بە، پرسیار دهێنە بارکرن...</p>
+            </div>
+
+            <div id="quizActive" class="hidden">
+                <div class="progress" id="qProgress"></div>
+                <div class="question-text" id="qText"></div>
+                <div class="options" id="qOptions"></div>
+                <div class="feedback" id="qFeedback"></div>
+                <div class="actions-row">
+                    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 دەستپێکرنەوە</button>
+                    <button class="btn btn-primary" style="width:auto;" id="nextBtn" onclick="nextQuestion()" disabled>پرسیارا داهاتی ⬅️</button>
+                </div>
+            </div>
+
+            <div id="quizEmpty" class="result-box hidden">
+                <p style="color:#94a3b8;">هێشتا چ پرسیار نەهاتینە زێدەکرن.</p>
+            </div>
+
+            <div id="quizResult" class="result-box hidden">
+                <h2>ئەنجامێ تێستی</h2>
+                <div class="score-big" id="finalScore"></div>
+                <p id="finalPercent" style="color:#cbd5e1; margin-bottom:16px;"></p>
+                <button class="btn btn-primary" style="max-width:240px;" onclick="restartQuiz()">🔄 دووبارە ئەنجام بدە</button>
+            </div>
+        </div>
+
+        <!-- Admin Lock Screen -->
+        <div id="adminLockSection" class="box hidden">
+            <div class="form-group">
+                <label>کۆدێ نهێنی یێ ئەدمینی (PIN) بنڤیسە</label>
+                <input type="password" id="pinInput" placeholder="••••" inputmode="numeric">
+            </div>
+            <button class="btn btn-primary" onclick="unlockAdmin()">🔓 چوونەژوور</button>
+            <div class="status-msg" id="pinError" style="color:#f87171;"></div>
+        </div>
+
+        <!-- Question Manager (Unlocked) -->
+        <div id="manageSection" class="box hidden">
+            <div class="form-group">
+                <label>دەقێ پرسیارێ</label>
+                <input type="text" id="inQuestion" placeholder="پرسیارا خۆ ل ڤێرێ بنڤیسە...">
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>بژاردە ١</label>
+                    <input type="text" id="opt0" placeholder="بژاردە ١">
+                </div>
+                <div class="form-group">
+                    <label>بژاردە ٢</label>
+                    <input type="text" id="opt1" placeholder="بژاردە ٢">
+                </div>
+                <div class="form-group">
+                    <label>بژاردە ٣</label>
+                    <input type="text" id="opt2" placeholder="بژاردە ٣">
+                </div>
+                <div class="form-group">
+                    <label>بژاردە ٤</label>
+                    <input type="text" id="opt3" placeholder="بژاردە ٤">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>بەرسڤا ڕاست</label>
+                <select id="correctIdx">
+                    <option value="0">بژاردە ١</option>
+                    <option value="1">بژاردە ٢</option>
+                    <option value="2">بژاردە ٣</option>
+                    <option value="3">بژاردە ٤</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" id="saveBtn" onclick="addQuestion()">☁️ پرسیارێ ل سەر ئینتەرنێتێ خەزن بکە</button>
+            <div class="status-msg" id="syncStatus"></div>
+
+            <div class="q-list" id="savedList"></div>
+        </div>
+    </div>
+
+    <script>
+        const BIN_ID = "6b0ca4c39ae09061bb89bbe8";
+        const ACCESS_KEY = "$2a$10$w2DBVzyHvItzLDCPAHSF/e9h1or1PqyaUTubSfbEbC/NPyws0Ptzy";
+        const ADMIN_PIN = "1234";
+
+        const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+        let questions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answered = false;
+        let adminUnlocked = false;
+
+        async function fetchQuestionsFromCloud() {
+            document.getElementById("quizLoading").classList.remove("hidden");
+            document.getElementById("quizActive").classList.add("hidden");
+            document.getElementById("quizEmpty").classList.add("hidden");
+            document.getElementById("quizResult").classList.add("hidden");
+
+            try {
+                const res = await fetch(`${API_URL}/latest`, {
+                    headers: {
+                        "X-Access-Key": ACCESS_KEY
+                    }
+                });
+                const data = await res.json();
+                if (Array.isArray(data.record)) {
+                    questions = data.record;
+                } else if (data.record && Array.isArray(data.record.questions)) {
+                    questions = data.record.questions;
+                } else {
+                    questions = [];
+                }
+            } catch (err) {
+                questions = [];
+            }
+
+            document.getElementById("quizLoading").classList.add("hidden");
+            restartQuiz();
+            if (adminUnlocked) renderSavedList();
+        }
+
+        async function pushQuestionsToCloud() {
+            const status = document.getElementById("syncStatus");
+            const saveBtn = document.getElementById("saveBtn");
+            status.textContent = "⏳ پرسیار دهێنە هنارتن...";
+            saveBtn.disabled = true;
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Access-Key": ACCESS_KEY
+                    },
+                    body: JSON.stringify({ questions })
+                });
+
+                if (res.ok) {
+                    status.style.color = "#4ade80";
+                    status.textContent = "✅ خەزن بوو! نوکە ل سەر هەمی مۆبایلان دیارە.";
+                } else {
+                    status.style.color = "#f87171";
+                    status.textContent = "❌ کێشە د خەزنکرنێ دا هەبوو، مافێن Access Key پشکنین بکە.";
+                }
+            } catch (err) {
+                status.style.color = "#f87171";
+                status.textContent = "❌ هێلا ئینتەرنێتێ پشکنین بکە.";
+            }
+
+            saveBtn.disabled = false;
+            setTimeout(() => { status.textContent = ""; }, 4000);
+        }
+
+        function switchTab(tab) {
+            const isQuiz = tab === "quiz";
+            document.getElementById("tabQuiz").classList.toggle("active", isQuiz);
+            document.getElementById("tabAdmin").classList.toggle("active", !isQuiz);
+
+            document.getElementById("quizSection").classList.toggle("hidden", !isQuiz);
+
+            if (isQuiz) {
+                document.getElementById("adminLockSection").classList.add("hidden");
+                document.getElementById("manageSection").classList.add("hidden");
+                fetchQuestionsFromCloud();
+            } else {
+                if (adminUnlocked) {
+                    document.getElementById("adminLockSection").classList.add("hidden");
+                    document.getElementById("manageSection").classList.remove("hidden");
+                    renderSavedList();
+                } else {
+                    document.getElementById("manageSection").classList.add("hidden");
+                    document.getElementById("adminLockSection").classList.remove("hidden");
+                }
+            }
+        }
+
+        function unlockAdmin() {
+            const val = document.getElementById("pinInput").value.trim();
+            if (val === ADMIN_PIN) {
+                adminUnlocked = true;
+                document.getElementById("pinError").textContent = "";
+                document.getElementById("pinInput").value = "";
+                document.getElementById("adminLockSection").classList.add("hidden");
+                document.getElementById("manageSection").classList.remove("hidden");
+                renderSavedList();
+            } else {
+                document.getElementById("pinError").textContent = "❌ کۆدێ نهێنی خەلەتە!";
+            }
+        }
+
+        async function addQuestion() {
+            const qText = document.getElementById("inQuestion").value.trim();
+            const opts = [
+                document.getElementById("opt0").value.trim(),
+                document.getElementById("opt1").value.trim(),
+                document.getElementById("opt2").value.trim(),
+                document.getElementById("opt3").value.trim()
+            ];
+            const correct = parseInt(document.getElementById("correctIdx").value, 10);
+
+            if (!qText || opts.some(o => !o)) {
+                alert("تکایە پرسیارێ و هەر چوار بژاردەیان بنڤیسە.");
+                return;
+            }
+
+            questions.push({ question: qText, options: opts, correct });
+
+            document.getElementById("inQuestion").value = "";
+            document.getElementById("opt0").value = "";
+            document.getElementById("opt1").value = "";
+            document.getElementById("opt2").value = "";
+            document.getElementById("opt3").value = "";
+
+            renderSavedList();
+            await pushQuestionsToCloud();
+        }
+
+        async function deleteQuestion(idx) {
+            questions.splice(idx, 1);
+            renderSavedList();
+            await pushQuestionsToCloud();
+        }
+
+        function renderSavedList() {
+            const container = document.getElementById("savedList");
+            if (questions.length === 0) {
+                container.innerHTML = `<p style="color:#94a3b8; font-size:13px;">چ پرسیارێن خەزنکری نینن.</p>`;
+                return;
+            }
+
+            container.innerHTML = questions.map((item, idx) => `
+                <div class="q-item">
+                    <div>
+                        <div class="q-title">${idx + 1}. ${escapeHtml(item.question)}</div>
+                        <div class="q-sub">بەرسڤا ڕاست: ${escapeHtml(item.options[item.correct])}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteQuestion(${idx})">ژێبرن</button>
+                </div>
+            `).join("");
+        }
+
+        function restartQuiz() {
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+
+            document.getElementById("quizResult").classList.add("hidden");
+
+            if (questions.length === 0) {
+                document.getElementById("quizActive").classList.add("hidden");
+                document.getElementById("quizEmpty").classList.remove("hidden");
+                return;
+            }
+
+            document.getElementById("quizEmpty").classList.add("hidden");
+            document.getElementById("quizActive").classList.remove("hidden");
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const item = questions[currentIndex];
+            document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${questions.length} | خال: ${score}`;
+            document.getElementById("qText").textContent = item.question;
+            document.getElementById("qFeedback").textContent = "";
+            document.getElementById("nextBtn").disabled = true;
+            document.getElementById("nextBtn").textContent = currentIndex === questions.length - 1 ? "بینینا ئەنجامی 🏁" : "پرسیارا داهاتی ➡️";
+
+            const optBox = document.getElementById("qOptions");
+            optBox.innerHTML = "";
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "opt-btn";
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optBox.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(chosenIdx, btnEl) {
+            if (answered) return;
+            answered = true;
+
+            const item = questions[currentIndex];
+            const allBtns = document.querySelectorAll(".opt-btn");
+            allBtns.forEach(b => (b.disabled = true));
+
+            const feedback = document.getElementById("qFeedback");
+            if (chosenIdx === item.correct) {
+                score++;
+                btnEl.classList.add("correct");
+                feedback.style.color = "#4ade80";
+                feedback.textContent = "✅ بەرسڤ ڕاستە!";
+            } else {
+                btnEl.classList.add("wrong");
+                allBtns[item.correct].classList.add("correct");
+                feedback.style.color = "#f87171";
+                feedback.textContent = `❌ بەرسڤا ڕاست: ${item.options[item.correct]}`;
+            }
+
+            document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${questions.length} | خال: ${score}`;
+            document.getElementById("nextBtn").disabled = false;
+        }
+
+        function nextQuestion() {
+            if (!answered) return;
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById("quizActive").classList.add("hidden");
+            document.getElementById("quizResult").classList.remove("hidden");
+            const pct = Math.round((score / questions.length) * 100);
+            document.getElementById("finalScore").textContent = `${score} / ${questions.length}`;
+            document.getElementById("finalPercent").textContent = `ڕێژا سەرکەفتنێ: ${pct}%`;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        fetchQuestionsFromCloud();
+    </script>
+</body>
+</html>
