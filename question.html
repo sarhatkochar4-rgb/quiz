@@ -258,6 +258,7 @@
             text-align: center;
             margin-top: 8px;
             min-height: 18px;
+            word-break: break-word;
         }
 
         .hidden {
@@ -352,7 +353,7 @@
                 </select>
             </div>
 
-            <button class="btn btn-primary" id="saveBtn" onclick="addQuestion()">☁️ پرسیارێ ل سەر ئینتەرنێتێ خەزن بکە</button>
+            <button class="btn btn-primary" id="saveBtn" onclick="addQuestion()">☁️ پرسیارێ خەزن بکە</button>
             <div class="status-msg" id="syncStatus"></div>
 
             <div class="q-list" id="savedList"></div>
@@ -363,6 +364,7 @@
         const BIN_ID = "6b0ca4c39ae09061bb89bbe8";
         const MASTER_KEY = "$2a$10$LnHbzL474SPGmeUewVdi5uyYaIfwN/.BGyvvdLxF8YMubNALnSHhG";
         const ADMIN_PIN = "1234";
+        const LOCAL_STORAGE_KEY = "quiz_questions_backup_v1";
 
         const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
@@ -372,11 +374,30 @@
         let answered = false;
         let adminUnlocked = false;
 
+        function loadLocalQuestions() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveLocalQuestions(list) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+
         async function fetchQuestionsFromCloud() {
             document.getElementById("quizLoading").classList.remove("hidden");
             document.getElementById("quizActive").classList.add("hidden");
             document.getElementById("quizEmpty").classList.add("hidden");
             document.getElementById("quizResult").classList.add("hidden");
+
+            const localList = loadLocalQuestions();
+            let loaded = false;
 
             try {
                 const res = await fetch(`${API_URL}/latest`, {
@@ -384,16 +405,22 @@
                         "X-Master-Key": MASTER_KEY
                     }
                 });
-                const data = await res.json();
-                if (Array.isArray(data.record)) {
-                    questions = data.record;
-                } else if (data.record && Array.isArray(data.record.questions)) {
-                    questions = data.record.questions;
-                } else {
-                    questions = [];
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.record)) {
+                        questions = data.record;
+                        loaded = true;
+                    } else if (data.record && Array.isArray(data.record.questions)) {
+                        questions = data.record.questions;
+                        loaded = true;
+                    }
                 }
-            } catch (err) {
-                questions = [];
+            } catch (_) {}
+
+            if (!loaded || questions.length === 0) {
+                questions = localList;
+            } else {
+                saveLocalQuestions(questions);
             }
 
             document.getElementById("quizLoading").classList.add("hidden");
@@ -404,6 +431,8 @@
         async function pushQuestionsToCloud() {
             const status = document.getElementById("syncStatus");
             const saveBtn = document.getElementById("saveBtn");
+            saveLocalQuestions(questions);
+            status.style.color = "#38bdf8";
             status.textContent = "⏳ پرسیار دهێنە هنارتن...";
             saveBtn.disabled = true;
 
@@ -419,18 +448,23 @@
 
                 if (res.ok) {
                     status.style.color = "#4ade80";
-                    status.textContent = "✅ خەزن بوو! نوکە ل سەر هەمی مۆبایلان دیارە.";
+                    status.textContent = "✅ ل سەر Cloud خەزن بوو!";
                 } else {
-                    status.style.color = "#f87171";
-                    status.textContent = "❌ کێشە د خەزنکرنێ دا هەبوو، پشکنینا Key بکە.";
+                    let errDetail = `HTTP ${res.status}`;
+                    try {
+                        const errJson = await res.json();
+                        if (errJson && errJson.message) errDetail += ` - ${errJson.message}`;
+                    } catch (_) {}
+                    status.style.color = "#fbbf24";
+                    status.textContent = `⚠️ ل سەر مۆبایلێ خەزن بوو، بەلێ Cloud نەگرت (${errDetail}).`;
                 }
             } catch (err) {
-                status.style.color = "#f87171";
-                status.textContent = "❌ هێلا ئینتەرنێتێ پشکنین بکە.";
+                status.style.color = "#fbbf24";
+                status.textContent = `⚠️ ل سەر مۆبایلێ خەزن بوو، بەلێ پەیوەندییا Cloud سەرنەکەفت (${err.message || "Network"}).`;
             }
 
             saveBtn.disabled = false;
-            setTimeout(() => { status.textContent = ""; }, 4000);
+            setTimeout(() => { status.textContent = ""; }, 6000);
         }
 
         function switchTab(tab) {
