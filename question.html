@@ -75,6 +75,101 @@
             box-shadow: 0 12px 30px rgba(0,0,0,0.35);
         }
 
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-top: 18px;
+            margin-bottom: 10px;
+            padding-top: 14px;
+            border-top: 1px solid #28303d;
+        }
+
+        .cat-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cat-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f1115;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .cat-del-btn {
+            background: rgba(220, 38, 38, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-row label {
+            margin: 0;
+            white-space: nowrap;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .filter-row select {
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .ready-card {
+            text-align: center;
+            padding: 16px 8px;
+        }
+
+        .ready-card h2 {
+            font-size: 19px;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .ready-card p {
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .ready-info {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .info-pill {
+            background: #0f1115;
+            border: 1px solid #28303d;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
         .form-group {
             margin-bottom: 12px;
         }
@@ -140,10 +235,17 @@
             margin-top: 6px;
         }
 
+        .btn-edit {
+            background: #d97706;
+            color: #fff;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
         .btn-danger {
             background: #dc2626;
             color: #fff;
-            padding: 6px 12px;
+            padding: 6px 10px;
             font-size: 12px;
         }
 
@@ -152,8 +254,14 @@
             color: #fff;
         }
 
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
         .q-list {
-            margin-top: 18px;
+            margin-top: 12px;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -179,6 +287,35 @@
         .q-sub {
             font-size: 12px;
             color: #94a3b8;
+        }
+
+        .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .cat-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .all-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #a78bfa;
+            background: rgba(167, 139, 250, 0.14);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            padding: 2px 8px;
+            border-radius: 999px;
         }
 
         .top-meta {
@@ -362,11 +499,33 @@
 
         <!-- Quiz Player -->
         <div id="quizSection" class="box">
+            <div class="filter-row">
+                <label for="categoryFilter">جۆرێ پرسیاران (بابەت):</label>
+                <select id="categoryFilter" onchange="prepareQuizLobby()">
+                    <option value="هەمی">هەمی بابەت</option>
+                </select>
+            </div>
+
             <div id="quizLoading" class="result-box">
                 <p style="color:#94a3b8;">⏳ چاڤەڕێ بە، پرسیار دهێنە بارکرن...</p>
             </div>
 
+            <div id="quizReady" class="ready-card hidden">
+                <h2>ئامادەیە بۆ دەستپێکرنێ؟</h2>
+                <p>پرسیار و بژاردەیێن وان ب ڕێزەکا هەڕەمەکی دێ ئێن و بۆ هەر پرسیارەکێ 45 چرکە دەمێ تە هەیە. هەر دەمێ ئامادە بووی، دوگما دەستپێکرنێ دابگرە.</p>
+                <div class="ready-info">
+                    <span class="info-pill" id="readyCat">بابەت: هەمی بابەت</span>
+                    <span class="info-pill" id="readyCount">ژمارا پرسیاران: 0</span>
+                    <span class="info-pill">⏱️ 45 چرکە بۆ هەر پرسیارەکێ</span>
+                </div>
+                <button class="btn btn-primary" style="max-width:260px;" id="startQuizBtn" onclick="startQuizNow()">🚀 دەست پێبکە</button>
+            </div>
+
             <div id="quizActive" class="hidden">
+                <div class="tags-row">
+                    <span class="all-tag hidden" id="qAllPoolTag">🌐 هەمی بابەت</span>
+                    <span class="cat-tag" id="qCategory"></span>
+                </div>
                 <div class="top-meta">
                     <div class="progress" id="qProgress"></div>
                     <div class="timer-badge" id="qTimer">⏱️ 45 چرکە</div>
@@ -378,20 +537,20 @@
                 <div class="options" id="qOptions"></div>
                 <div class="feedback" id="qFeedback"></div>
                 <div class="actions-row">
-                    <button class="btn btn-secondary" onclick="restartQuiz()">🔄 دەستپێکرنەوە</button>
+                    <button class="btn btn-secondary" onclick="prepareQuizLobby()">🔄 گوهۆڕینا بابەتی / دەستپێکرنەوە</button>
                     <button class="btn btn-primary" style="width:auto;" id="nextBtn" onclick="nextQuestion()" disabled>پرسیارا داهاتی ⬅️</button>
                 </div>
             </div>
 
             <div id="quizEmpty" class="result-box hidden">
-                <p style="color:#94a3b8;">هێشتا چ پرسیار نەهاتینە زێدەکرن.</p>
+                <p style="color:#94a3b8;">چ پرسیار بۆ ڤی بابەتی نەهاتینە زێدەکرن.</p>
             </div>
 
             <div id="quizResult" class="result-box hidden">
                 <h2>ئەنجامێ تێستی</h2>
                 <div class="score-big" id="finalScore"></div>
                 <p id="finalPercent" style="color:#cbd5e1; margin-bottom:16px;"></p>
-                <button class="btn btn-primary" style="max-width:240px;" onclick="restartQuiz()">🔄 دووبارە ئەنجام بدە</button>
+                <button class="btn btn-primary" style="max-width:240px;" onclick="prepareQuizLobby()">🔄 دووبارە ئەنجام بدە</button>
                 <div class="review-list" id="reviewList"></div>
             </div>
         </div>
@@ -408,6 +567,12 @@
 
         <!-- Question Manager (Unlocked) -->
         <div id="manageSection" class="box hidden">
+            <div class="form-group">
+                <label>بابەتێ پرسیارێ (هەلبژێرە یان ناڤەکێ نوو بنڤیسە)</label>
+                <input type="text" id="inCategory" list="categorySuggestions" placeholder="بۆ نموونە: گشتی، وەرزش، مێژوو...">
+                <datalist id="categorySuggestions"></datalist>
+            </div>
+
             <div class="form-group">
                 <label>دەقێ پرسیارێ</label>
                 <input type="text" id="inQuestion" placeholder="پرسیارا خۆ ل ڤێرێ بنڤیسە...">
@@ -442,9 +607,14 @@
                 </select>
             </div>
 
-            <button class="btn btn-primary" id="saveBtn" onclick="addQuestion()">☁️ پرسیارێ خەزن بکە</button>
+            <button class="btn btn-primary" id="saveBtn" onclick="saveQuestion()">☁️ پرسیارێ خەزن بکە</button>
+            <button class="btn btn-secondary hidden" id="cancelEditBtn" style="width:100%; margin-top:8px;" onclick="cancelEdit()">✖️ پاشگەزبوون ژ دەستکاریێ</button>
             <div class="status-msg" id="syncStatus"></div>
 
+            <div class="section-title">📁 ڕێکخستن و ژێبرنا بابەتان</div>
+            <div class="cat-chips" id="categoryManager"></div>
+
+            <div class="section-title">📋 لیستا پرسیارێن خەزنکری</div>
             <div class="q-list" id="savedList"></div>
         </div>
     </div>
@@ -454,19 +624,135 @@
         const MASTER_KEY = "$2a$10$LnHbzL474SPGmeUewVdi5uyYaIfwN/.BGyvvdLxF8YMubNALnSHhG";
         const ADMIN_PIN = "1234";
         const LOCAL_STORAGE_KEY = "quiz_questions_backup_v1";
+        const CATEGORIES_STORAGE_KEY = "quiz_categories_v1";
         const QUESTION_TIME_LIMIT = 45;
+        const DEFAULT_CATEGORIES = ["گشتی", "وەرزش", "زانیاری", "تەکنۆلۆژیا", "مێژوو", "جوگرافیا"];
 
         const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
         let questions = [];
+        let categories = DEFAULT_CATEGORIES.slice();
         let quizQuestions = [];
         let userAnswers = [];
+        let editingIndex = null;
         let currentIndex = 0;
         let score = 0;
         let answered = false;
         let adminUnlocked = false;
+        let activeFilterMode = "هەمی";
         let timeLeft = QUESTION_TIME_LIMIT;
         let timerInterval = null;
+
+        function normalizeQuestion(q) {
+            const cat = (q.category || "").trim() || "گشتی";
+            return {
+                category: cat,
+                question: q.question,
+                options: q.options,
+                correct: q.correct
+            };
+        }
+
+        function prepareShuffledQuestion(q) {
+            const safeCorrect = Number.isInteger(q.correct) ? q.correct : 0;
+            const tagged = (q.options || []).map((optText, idx) => ({
+                text: optText,
+                isRight: idx === safeCorrect
+            }));
+            const shuffledOpts = shuffleArray(tagged);
+            const newCorrectIdx = Math.max(0, shuffledOpts.findIndex(o => o.isRight));
+
+            return {
+                category: q.category || "گشتی",
+                question: q.question,
+                options: shuffledOpts.map(o => o.text),
+                correct: newCorrectIdx
+            };
+        }
+
+        function loadSavedCategories() {
+            try {
+                const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    const clean = parsed.map(c => String(c || "").trim()).filter(Boolean);
+                    if (!clean.includes("گشتی")) clean.unshift("گشتی");
+                    return Array.from(new Set(clean));
+                }
+            } catch (_) {}
+            return DEFAULT_CATEGORIES.slice();
+        }
+
+        function saveCategoriesList(list) {
+            try {
+                localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        function syncCategoriesWithQuestions() {
+            const set = new Set(categories.length ? categories : ["گشتی"]);
+            set.add("گشتی");
+            questions.forEach(q => {
+                const c = (q.category || "").trim();
+                if (c) set.add(c);
+            });
+            categories = Array.from(set);
+            saveCategoriesList(categories);
+        }
+
+        function renderCategoryManager() {
+            const container = document.getElementById("categoryManager");
+            if (!container) return;
+
+            container.innerHTML = categories.map(cat => {
+                const safeCat = escapeHtml(cat);
+                const isGeneral = cat === "گشتی";
+                const delBtn = isGeneral
+                    ? ""
+                    : `<button class="cat-del-btn" title="ژێبرنا بابەتی" onclick="deleteCategory('${escapeJsAttr(cat)}')">✕</button>`;
+                return `<span class="cat-chip">${safeCat}${delBtn}</span>`;
+            }).join("");
+        }
+
+        function updateCategoryOptions(forceAllFilter = false) {
+            syncCategoriesWithQuestions();
+
+            const filterEl = document.getElementById("categoryFilter");
+            const prevFilter = forceAllFilter ? "هەمی" : (filterEl.value || "هەمی");
+            filterEl.innerHTML = `<option value="هەمی">هەمی بابەت (${questions.length})</option>` +
+                categories.map(c => {
+                    const count = questions.filter(q => (q.category || "گشتی") === c).length;
+                    return `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${count})</option>`;
+                }).join("");
+            filterEl.value = (prevFilter === "هەمی" || categories.includes(prevFilter)) ? prevFilter : "هەمی";
+
+            const datalistEl = document.getElementById("categorySuggestions");
+            datalistEl.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+
+            renderCategoryManager();
+        }
+
+        async function deleteCategory(catName) {
+            if (!catName || catName === "گشتی") return;
+
+            questions = questions.map(q => ({
+                ...q,
+                category: (q.category || "گشتی") === catName ? "گشتی" : (q.category || "گشتی")
+            }));
+
+            categories = categories.filter(c => c !== catName);
+            if (!categories.includes("گشتی")) categories.unshift("گشتی");
+            saveCategoriesList(categories);
+
+            const inCat = document.getElementById("inCategory");
+            if (inCat && inCat.value.trim() === catName) {
+                inCat.value = "گشتی";
+            }
+
+            updateCategoryOptions();
+            renderSavedList();
+            await pushQuestionsToCloud();
+        }
 
         function stopQuestionTimer() {
             if (timerInterval) {
@@ -545,7 +831,7 @@
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
-                return Array.isArray(parsed) ? parsed : [];
+                return Array.isArray(parsed) ? parsed.map(normalizeQuestion) : [];
             } catch (_) {
                 return [];
             }
@@ -560,10 +846,12 @@
         async function fetchQuestionsFromCloud() {
             stopQuestionTimer();
             document.getElementById("quizLoading").classList.remove("hidden");
+            document.getElementById("quizReady").classList.add("hidden");
             document.getElementById("quizActive").classList.add("hidden");
             document.getElementById("quizEmpty").classList.add("hidden");
             document.getElementById("quizResult").classList.add("hidden");
 
+            categories = loadSavedCategories();
             const localList = loadLocalQuestions();
             let loaded = false;
 
@@ -576,10 +864,10 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data.record)) {
-                        questions = data.record;
+                        questions = data.record.map(normalizeQuestion);
                         loaded = true;
                     } else if (data.record && Array.isArray(data.record.questions)) {
-                        questions = data.record.questions;
+                        questions = data.record.questions.map(normalizeQuestion);
                         loaded = true;
                     }
                 }
@@ -591,8 +879,9 @@
                 saveLocalQuestions(questions);
             }
 
+            updateCategoryOptions();
             document.getElementById("quizLoading").classList.add("hidden");
-            restartQuiz();
+            prepareQuizLobby();
             if (adminUnlocked) renderSavedList();
         }
 
@@ -600,8 +889,9 @@
             const status = document.getElementById("syncStatus");
             const saveBtn = document.getElementById("saveBtn");
             saveLocalQuestions(questions);
+            saveCategoriesList(categories);
             status.style.color = "#38bdf8";
-            status.textContent = "⏳ پرسیار دهێنە هنارتن...";
+            status.textContent = "⏳ گوهۆڕین دهێنە هنارتن...";
             saveBtn.disabled = true;
 
             try {
@@ -616,7 +906,7 @@
 
                 if (res.ok) {
                     status.style.color = "#4ade80";
-                    status.textContent = "✅ ل سەر Cloud خەزن بوو!";
+                    status.textContent = "✅ ل سەر Cloud خەزن بوو و د «هەمی بابەت» دا دیارە!";
                 } else {
                     let errDetail = `HTTP ${res.status}`;
                     try {
@@ -651,6 +941,7 @@
                 if (adminUnlocked) {
                     document.getElementById("adminLockSection").classList.add("hidden");
                     document.getElementById("manageSection").classList.remove("hidden");
+                    renderCategoryManager();
                     renderSavedList();
                 } else {
                     document.getElementById("manageSection").classList.add("hidden");
@@ -667,13 +958,48 @@
                 document.getElementById("pinInput").value = "";
                 document.getElementById("adminLockSection").classList.add("hidden");
                 document.getElementById("manageSection").classList.remove("hidden");
+                renderCategoryManager();
                 renderSavedList();
             } else {
                 document.getElementById("pinError").textContent = "❌ کۆدێ نهێنی خەلەتە!";
             }
         }
 
-        async function addQuestion() {
+        function resetForm() {
+            editingIndex = null;
+            document.getElementById("inCategory").value = "";
+            document.getElementById("inQuestion").value = "";
+            document.getElementById("opt0").value = "";
+            document.getElementById("opt1").value = "";
+            document.getElementById("opt2").value = "";
+            document.getElementById("opt3").value = "";
+            document.getElementById("correctIdx").value = "0";
+            document.getElementById("saveBtn").textContent = "☁️ پرسیارێ خەزن بکە";
+            document.getElementById("cancelEditBtn").classList.add("hidden");
+        }
+
+        function startEditQuestion(idx) {
+            const item = questions[idx];
+            if (!item) return;
+            editingIndex = idx;
+            document.getElementById("inCategory").value = item.category || "گشتی";
+            document.getElementById("inQuestion").value = item.question;
+            document.getElementById("opt0").value = item.options[0] || "";
+            document.getElementById("opt1").value = item.options[1] || "";
+            document.getElementById("opt2").value = item.options[2] || "";
+            document.getElementById("opt3").value = item.options[3] || "";
+            document.getElementById("correctIdx").value = String(item.correct);
+            document.getElementById("saveBtn").textContent = "💾 گوهۆڕینێ خەزن بکە";
+            document.getElementById("cancelEditBtn").classList.remove("hidden");
+            document.getElementById("inQuestion").focus();
+        }
+
+        function cancelEdit() {
+            resetForm();
+        }
+
+        async function saveQuestion() {
+            const category = document.getElementById("inCategory").value.trim() || "گشتی";
             const qText = document.getElementById("inQuestion").value.trim();
             const opts = [
                 document.getElementById("opt0").value.trim(),
@@ -688,20 +1014,32 @@
                 return;
             }
 
-            questions.push({ question: qText, options: opts, correct });
+            const newItem = { category, question: qText, options: opts, correct };
 
-            document.getElementById("inQuestion").value = "";
-            document.getElementById("opt0").value = "";
-            document.getElementById("opt1").value = "";
-            document.getElementById("opt2").value = "";
-            document.getElementById("opt3").value = "";
+            if (editingIndex !== null && questions[editingIndex]) {
+                questions[editingIndex] = newItem;
+            } else {
+                questions.push(newItem);
+            }
 
+            if (!categories.includes(category)) {
+                categories.push(category);
+            }
+
+            resetForm();
+            updateCategoryOptions(true);
             renderSavedList();
             await pushQuestionsToCloud();
         }
 
         async function deleteQuestion(idx) {
             questions.splice(idx, 1);
+            if (editingIndex === idx) {
+                resetForm();
+            } else if (editingIndex !== null && editingIndex > idx) {
+                editingIndex--;
+            }
+            updateCategoryOptions();
             renderSavedList();
             await pushQuestionsToCloud();
         }
@@ -717,33 +1055,65 @@
                 <div class="q-item">
                     <div>
                         <div class="q-title">${idx + 1}. ${escapeHtml(item.question)}</div>
-                        <div class="q-sub">بەرسڤا ڕاست: ${escapeHtml(item.options[item.correct])}</div>
+                        <div class="q-sub">بابەت: ${escapeHtml(item.category || "گشتی")} (ل هەمی بابەت ژی دیارە) | بەرسڤا ڕاست: ${escapeHtml(item.options[item.correct])}</div>
                     </div>
-                    <button class="btn btn-danger" onclick="deleteQuestion(${idx})">ژێبرن</button>
+                    <div class="item-actions">
+                        <button class="btn btn-edit" onclick="startEditQuestion(${idx})">دەستکاری</button>
+                        <button class="btn btn-danger" onclick="deleteQuestion(${idx})">ژێبرن</button>
+                    </div>
                 </div>
             `).join("");
         }
 
-        function restartQuiz() {
-            stopQuestionTimer();
-            currentIndex = 0;
-            score = 0;
-            answered = false;
-            userAnswers = [];
+        function getFilteredQuestions() {
+            const selectedCat = document.getElementById("categoryFilter").value;
+            if (!selectedCat || selectedCat === "هەمی") {
+                return questions;
+            }
+            return questions.filter(q => (q.category || "گشتی") === selectedCat);
+        }
 
+        function prepareQuizLobby() {
+            stopQuestionTimer();
+            document.getElementById("quizActive").classList.add("hidden");
             document.getElementById("quizResult").classList.add("hidden");
             document.getElementById("reviewList").innerHTML = "";
 
-            if (questions.length === 0) {
-                quizQuestions = [];
-                document.getElementById("quizActive").classList.add("hidden");
+            const selectedCat = document.getElementById("categoryFilter").value || "هەمی";
+            activeFilterMode = selectedCat;
+            const pool = getFilteredQuestions();
+
+            if (pool.length === 0) {
+                document.getElementById("quizReady").classList.add("hidden");
                 document.getElementById("quizEmpty").classList.remove("hidden");
                 return;
             }
 
-            quizQuestions = shuffleArray(questions);
-
             document.getElementById("quizEmpty").classList.add("hidden");
+            document.getElementById("quizReady").classList.remove("hidden");
+            document.getElementById("readyCat").textContent = `بابەت: ${selectedCat === "هەمی" ? "هەمی بابەت" : selectedCat}`;
+            document.getElementById("readyCount").textContent = `ژمارا پرسیاران: ${pool.length}`;
+        }
+
+        function startQuizNow() {
+            stopQuestionTimer();
+            const selectedCat = document.getElementById("categoryFilter").value || "هەمی";
+            activeFilterMode = selectedCat;
+            const pool = getFilteredQuestions();
+            if (pool.length === 0) {
+                prepareQuizLobby();
+                return;
+            }
+
+            currentIndex = 0;
+            score = 0;
+            answered = false;
+            userAnswers = [];
+            quizQuestions = shuffleArray(pool).map(prepareShuffledQuestion);
+
+            document.getElementById("quizReady").classList.add("hidden");
+            document.getElementById("quizEmpty").classList.add("hidden");
+            document.getElementById("quizResult").classList.add("hidden");
             document.getElementById("quizActive").classList.remove("hidden");
             renderQuestion();
         }
@@ -751,6 +1121,11 @@
         function renderQuestion() {
             answered = false;
             const item = quizQuestions[currentIndex];
+            const isAllPool = activeFilterMode === "هەمی";
+
+            const allPoolTag = document.getElementById("qAllPoolTag");
+            allPoolTag.classList.toggle("hidden", !isAllPool);
+            document.getElementById("qCategory").textContent = `بابەت: ${item.category || "گشتی"}`;
             document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${quizQuestions.length} | خال: ${score}`;
             document.getElementById("qText").textContent = item.question;
             document.getElementById("qFeedback").textContent = "";
@@ -812,6 +1187,7 @@
 
         function renderReviewList() {
             const container = document.getElementById("reviewList");
+            const isAllPool = activeFilterMode === "هەمی";
             container.innerHTML = quizQuestions.map((item, idx) => {
                 const rec = userAnswers[idx] || { chosenIdx: null, isCorrect: false, timedOut: false };
                 const cardClass = rec.isCorrect ? "is-correct" : "is-wrong";
@@ -824,10 +1200,12 @@
                     ? escapeHtml(item.options[rec.chosenIdx])
                     : "بێ بەرسڤ";
                 const correctText = escapeHtml(item.options[item.correct]);
+                const poolNote = isAllPool ? " (هەمی بابەت)" : "";
 
                 return `
                     <div class="review-card ${cardClass}">
                         <div class="review-q">${idx + 1}. ${escapeHtml(item.question)} — ${statusText}</div>
+                        <div class="review-line">بابەت: ${escapeHtml(item.category || "گشتی")}${poolNote}</div>
                         <div class="review-line">بەرسڤا تە: ${userText}</div>
                         <div class="review-line">بەرسڤا ڕاست: ${correctText}</div>
                     </div>
@@ -851,6 +1229,12 @@
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
+        }
+
+        function escapeJsAttr(str) {
+            return String(str)
+                .replace(/\\/g, "\\\\")
+                .replace(/'/g, "\\'");
         }
 
         fetchQuestionsFromCloud();
