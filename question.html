@@ -369,10 +369,20 @@
         const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
         let questions = [];
+        let quizQuestions = [];
         let currentIndex = 0;
         let score = 0;
         let answered = false;
         let adminUnlocked = false;
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
 
         function loadLocalQuestions() {
             try {
@@ -563,10 +573,14 @@
             document.getElementById("quizResult").classList.add("hidden");
 
             if (questions.length === 0) {
+                quizQuestions = [];
                 document.getElementById("quizActive").classList.add("hidden");
                 document.getElementById("quizEmpty").classList.remove("hidden");
                 return;
             }
+
+            // هەر جارێ ڕێزبەندیا پرسیاران ب شێوەیەکێ هەڕەمەکی تێکددەت
+            quizQuestions = shuffleArray(questions);
 
             document.getElementById("quizEmpty").classList.add("hidden");
             document.getElementById("quizActive").classList.remove("hidden");
@@ -575,12 +589,12 @@
 
         function renderQuestion() {
             answered = false;
-            const item = questions[currentIndex];
-            document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${questions.length} | خال: ${score}`;
+            const item = quizQuestions[currentIndex];
+            document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${quizQuestions.length} | خال: ${score}`;
             document.getElementById("qText").textContent = item.question;
             document.getElementById("qFeedback").textContent = "";
             document.getElementById("nextBtn").disabled = true;
-            document.getElementById("nextBtn").textContent = currentIndex === questions.length - 1 ? "بینینا ئەنجامی 🏁" : "پرسیارا داهاتی ➡️";
+            document.getElementById("nextBtn").textContent = currentIndex === quizQuestions.length - 1 ? "بینینا ئەنجامی 🏁" : "پرسیارا داهاتی ➡️";
 
             const optBox = document.getElementById("qOptions");
             optBox.innerHTML = "";
@@ -598,7 +612,7 @@
             if (answered) return;
             answered = true;
 
-            const item = questions[currentIndex];
+            const item = quizQuestions[currentIndex];
             const allBtns = document.querySelectorAll(".opt-btn");
             allBtns.forEach(b => (b.disabled = true));
 
@@ -615,14 +629,14 @@
                 feedback.textContent = `❌ بەرسڤا ڕاست: ${item.options[item.correct]}`;
             }
 
-            document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${questions.length} | خال: ${score}`;
+            document.getElementById("qProgress").textContent = `پرسیارا ${currentIndex + 1} ژ ${quizQuestions.length} | خال: ${score}`;
             document.getElementById("nextBtn").disabled = false;
         }
 
         function nextQuestion() {
             if (!answered) return;
             currentIndex++;
-            if (currentIndex < questions.length) {
+            if (currentIndex < quizQuestions.length) {
                 renderQuestion();
             } else {
                 showResult();
@@ -632,8 +646,8 @@
         function showResult() {
             document.getElementById("quizActive").classList.add("hidden");
             document.getElementById("quizResult").classList.remove("hidden");
-            const pct = Math.round((score / questions.length) * 100);
-            document.getElementById("finalScore").textContent = `${score} / ${questions.length}`;
+            const pct = Math.round((score / quizQuestions.length) * 100);
+            document.getElementById("finalScore").textContent = `${score} / ${quizQuestions.length}`;
             document.getElementById("finalPercent").textContent = `ڕێژا سەرکەفتنێ: ${pct}%`;
         }
 
