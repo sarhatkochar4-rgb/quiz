@@ -181,11 +181,57 @@
             color: #94a3b8;
         }
 
+        .top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
         .progress {
             font-size: 13px;
             color: #38bdf8;
             font-weight: 700;
-            margin-bottom: 10px;
+        }
+
+        .timer-badge {
+            font-size: 13px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            white-space: nowrap;
+        }
+
+        .timer-badge.warning {
+            background: rgba(251, 191, 36, 0.15);
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+
+        .timer-badge.danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #f87171;
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 6px;
+            background: #0f1115;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: #38bdf8;
+            transition: width 1s linear, background-color 0.3s;
         }
 
         .question-text {
@@ -285,7 +331,13 @@
             </div>
 
             <div id="quizActive" class="hidden">
-                <div class="progress" id="qProgress"></div>
+                <div class="top-meta">
+                    <div class="progress" id="qProgress"></div>
+                    <div class="timer-badge" id="qTimer">⏱️ 45 چرکە</div>
+                </div>
+                <div class="timer-track">
+                    <div class="timer-fill" id="timerBar"></div>
+                </div>
                 <div class="question-text" id="qText"></div>
                 <div class="options" id="qOptions"></div>
                 <div class="feedback" id="qFeedback"></div>
@@ -365,6 +417,7 @@
         const MASTER_KEY = "$2a$10$LnHbzL474SPGmeUewVdi5uyYaIfwN/.BGyvvdLxF8YMubNALnSHhG";
         const ADMIN_PIN = "1234";
         const LOCAL_STORAGE_KEY = "quiz_questions_backup_v1";
+        const QUESTION_TIME_LIMIT = 45;
 
         const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
 
@@ -374,6 +427,71 @@
         let score = 0;
         let answered = false;
         let adminUnlocked = false;
+        let timeLeft = QUESTION_TIME_LIMIT;
+        let timerInterval = null;
+
+        function stopQuestionTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerUI() {
+            const badge = document.getElementById("qTimer");
+            const bar = document.getElementById("timerBar");
+            badge.textContent = `⏱️ ${timeLeft} چرکە`;
+
+            badge.classList.remove("warning", "danger");
+            if (timeLeft <= 10) {
+                badge.classList.add("danger");
+                bar.style.background = "#ef4444";
+            } else if (timeLeft <= 20) {
+                badge.classList.add("warning");
+                bar.style.background = "#fbbf24";
+            } else {
+                bar.style.background = "#38bdf8";
+            }
+
+            const pct = Math.max(0, (timeLeft / QUESTION_TIME_LIMIT) * 100);
+            bar.style.width = `${pct}%`;
+        }
+
+        function startQuestionTimer() {
+            stopQuestionTimer();
+            timeLeft = QUESTION_TIME_LIMIT;
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                if (answered) {
+                    stopQuestionTimer();
+                    return;
+                }
+                timeLeft--;
+                updateTimerUI();
+
+                if (timeLeft <= 0) {
+                    stopQuestionTimer();
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function handleTimeUp() {
+            if (answered) return;
+            answered = true;
+
+            const item = quizQuestions[currentIndex];
+            const allBtns = document.querySelectorAll(".opt-btn");
+            allBtns.forEach(b => (b.disabled = true));
+            allBtns[item.correct].classList.add("correct");
+
+            const feedback = document.getElementById("qFeedback");
+            feedback.style.color = "#fbbf24";
+            feedback.textContent = `⏰ دەم ب دوماهی هات! بەرسڤا ڕاست: ${item.options[item.correct]}`;
+
+            document.getElementById("nextBtn").disabled = false;
+        }
 
         function shuffleArray(arr) {
             const copy = arr.slice();
@@ -401,6 +519,7 @@
         }
 
         async function fetchQuestionsFromCloud() {
+            stopQuestionTimer();
             document.getElementById("quizLoading").classList.remove("hidden");
             document.getElementById("quizActive").classList.add("hidden");
             document.getElementById("quizEmpty").classList.add("hidden");
@@ -489,6 +608,7 @@
                 document.getElementById("manageSection").classList.add("hidden");
                 fetchQuestionsFromCloud();
             } else {
+                stopQuestionTimer();
                 if (adminUnlocked) {
                     document.getElementById("adminLockSection").classList.add("hidden");
                     document.getElementById("manageSection").classList.remove("hidden");
@@ -566,6 +686,7 @@
         }
 
         function restartQuiz() {
+            stopQuestionTimer();
             currentIndex = 0;
             score = 0;
             answered = false;
@@ -579,7 +700,6 @@
                 return;
             }
 
-            // هەر جارێ ڕێزبەندیا پرسیاران ب شێوەیەکێ هەڕەمەکی تێکددەت
             quizQuestions = shuffleArray(questions);
 
             document.getElementById("quizEmpty").classList.add("hidden");
@@ -606,11 +726,14 @@
                 btn.onclick = () => selectAnswer(idx, btn);
                 optBox.appendChild(btn);
             });
+
+            startQuestionTimer();
         }
 
         function selectAnswer(chosenIdx, btnEl) {
             if (answered) return;
             answered = true;
+            stopQuestionTimer();
 
             const item = quizQuestions[currentIndex];
             const allBtns = document.querySelectorAll(".opt-btn");
@@ -644,6 +767,7 @@
         }
 
         function showResult() {
+            stopQuestionTimer();
             document.getElementById("quizActive").classList.add("hidden");
             document.getElementById("quizResult").classList.remove("hidden");
             const pct = Math.round((score / quizQuestions.length) * 100);
